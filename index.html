@@ -46,10 +46,7 @@ body::before{content:'';position:fixed;inset:0;background-image:url("data:image/
 body::after{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(255,79,179,0.035) 1px,transparent 1px),linear-gradient(90deg,rgba(192,132,252,0.035) 1px,transparent 1px);background-size:58px 58px;pointer-events:none;z-index:0;}
 
 /* ─── ORBS ─── */
-.orb{position:fixed;border-radius:50%;pointer-events:none;z-index:0;background:transparent;border:1px solid rgba(255,79,179,0.28);box-shadow:0 0 34px rgba(255,79,179,0.08);}
-.orb1{width:82px;height:82px;top:16%;left:7%;animation:drift1 12s ease-in-out infinite;}
-.orb2{width:66px;height:66px;top:34%;right:10%;animation:drift2 15s ease-in-out infinite;}
-.orb3{width:54px;height:54px;bottom:25%;left:27%;border-color:rgba(192,132,252,0.34);animation:drift3 10s ease-in-out infinite;}
+.orb{display:none;}
 @keyframes drift1{0%,100%{transform:translate(0,0) scale(1);}50%{transform:translate(18px,14px) scale(1.06);}}
 @keyframes drift2{0%,100%{transform:translate(0,0) scale(1);}50%{transform:translate(-16px,20px) scale(0.94);}}
 @keyframes drift3{0%,100%{transform:translate(0,0) scale(1);}50%{transform:translate(12px,-18px) scale(1.08);}}
@@ -193,7 +190,7 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:0 2rem;background:rg
 .chip{display:inline-flex;align-items:center;gap:6px;padding:0.35rem 0.9rem;border-radius:100px;font-size:0.78rem;font-weight:500;border:1px solid var(--glass-border);color:var(--text2);background:var(--glass);transition:all 0.2s;cursor:default;}
 .chip:hover{border-color:rgba(255,79,179,0.4);color:var(--accent2);background:rgba(255,79,179,0.08);}
 .chip-dot{width:6px;height:6px;border-radius:50%;}
-.scroll-hint{position:absolute;bottom:8.1rem;left:50%;transform:translateX(-50%);width:24px;height:39px;border:3px solid var(--accent2);border-radius:999px;display:flex;align-items:flex-start;justify-content:center;color:transparent;font-size:0;animation:fadeIn 1s 1s ease both;}
+.scroll-hint{display:none;}
 .scroll-line{width:4px;height:9px;margin-top:7px;border-radius:99px;background:var(--accent2);animation:scrollDown 1.5s ease-in-out infinite;}
 @keyframes scrollDown{0%{transform:scaleY(0);transform-origin:top;}50%{transform:scaleY(1);transform-origin:top;}51%{transform-origin:bottom;}100%{transform:scaleY(0);transform-origin:bottom;}}
 
@@ -374,9 +371,6 @@ footer span{color:var(--accent2);font-weight:600;}
 </div>
 
 <div class="cursor-glow" id="cursorGlow"></div>
-<div class="orb orb1"></div>
-<div class="orb orb2"></div>
-<div class="orb orb3"></div>
 
 <!-- NAV -->
 <nav>
@@ -450,10 +444,10 @@ footer span{color:var(--accent2);font-weight:600;}
     <div class="about-grid">
       <div class="about-text reveal">
         <div class="section-label">About Me</div>
-        <h2 class="section-title">I write code that<br>solves real problems.</h2>
+        
         <p>I'm <strong>Santhosh S</strong>, a software engineering student at <strong>VIT Vellore</strong> (23MIS0616), in the final stretch of my M.Tech Integrated programme. I'm not just learning — I'm building things that actually go live.</p>
         <p>My core strength is <em>backend engineering with Java and Spring Boot</em>. I enjoy designing clean REST APIs, thinking through system architecture, and making security a first-class concern from day one — not an afterthought bolted on at the end.</p>
-        <p>Outside the backend world, I'm actively exploring <em>AI/ML, Cloud infrastructure, and DevOps</em>. I've trained and deployed machine learning models, containerised projects with Docker, and shipped systems to cloud platforms — end-to-end, not just in a notebook.</p>
+        <p>Outside the backend world, I'm actively exploring <em>AI/ML, Cloud infrastructure, and DevOps</em>. I've trained and deployed machine learning models, containerised projects with Docker, and shipped systems to cloud platforms — end-to-end, not just in a notebook.I write code that solves real problems.</p>
       </div>
       <div class="about-cards reveal reveal-delay-2">
         <div class="glass-card about-mini">
@@ -878,7 +872,7 @@ function sendDirectMessage() {
     setTimeout(() => document.getElementById('msgSuccess').classList.remove('show'), 5000);
   }, 1200);
 }
-window.CONTACT_ENDPOINT = 'https://formsubmit.co/ajax/santhoshsoftwareengineer@gmail.com';
+window.CONTACT_ENDPOINT = '/api/contact';
 
 function setFormStatus(message, isError = false) {
   const status = document.getElementById('msgSuccess');
@@ -918,18 +912,18 @@ window.sendDirectMessage = async function sendDirectMessage() {
         name,
         email,
         subject: subject || 'Portfolio Message from ' + name,
-        message: body,
-        _subject: subject || 'Portfolio Message from ' + name,
-        _template: 'table',
-        _captcha: 'false'
+        message: body
       })
     });
 
-    if (!res.ok) throw new Error('Message endpoint failed');
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      throw new Error(data.error || 'Message endpoint failed');
+    }
     setFormStatus('Message sent. I will be in touch soon.');
     ['msgName','msgEmail','msgSubject','msgBody'].forEach(id => document.getElementById(id).value = '');
   } catch (err) {
-    setFormStatus('Message could not be sent right now. Please email santhoshsoftwareengineer@gmail.com.', true);
+    setFormStatus(err.message || 'Message could not be sent right now. Please email santhoshsoftwareengineer@gmail.com.', true);
   } finally {
     btn.disabled = false;
     btn.textContent = 'Send Message ->';

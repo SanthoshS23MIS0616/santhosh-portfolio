@@ -1,0 +1,12 @@
+{
+  "name": "santhosh-portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Santhosh S portfolio site with a Vercel contact API.",
+  "scripts": {
+    "start": "vercel dev"
+  },
+  "dependencies": {
+    "nodemailer": "^6.9.16"
+  }
+}

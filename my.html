@@ -872,7 +872,7 @@ function sendDirectMessage() {
     setTimeout(() => document.getElementById('msgSuccess').classList.remove('show'), 5000);
   }, 1200);
 }
-window.CONTACT_ENDPOINT = 'https://formsubmit.co/ajax/santhoshsoftwareengineer@gmail.com';
+window.CONTACT_ENDPOINT = '/api/contact';
 
 function setFormStatus(message, isError = false) {
   const status = document.getElementById('msgSuccess');
@@ -912,18 +912,18 @@ window.sendDirectMessage = async function sendDirectMessage() {
         name,
         email,
         subject: subject || 'Portfolio Message from ' + name,
-        message: body,
-        _subject: subject || 'Portfolio Message from ' + name,
-        _template: 'table',
-        _captcha: 'false'
+        message: body
       })
     });
 
-    if (!res.ok) throw new Error('Message endpoint failed');
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      throw new Error(data.error || 'Message endpoint failed');
+    }
     setFormStatus('Message sent. I will be in touch soon.');
     ['msgName','msgEmail','msgSubject','msgBody'].forEach(id => document.getElementById(id).value = '');
   } catch (err) {
-    setFormStatus('Message could not be sent right now. Please email santhoshsoftwareengineer@gmail.com.', true);
+    setFormStatus(err.message || 'Message could not be sent right now. Please email santhoshsoftwareengineer@gmail.com.', true);
   } finally {
     btn.disabled = false;
     btn.textContent = 'Send Message ->';
